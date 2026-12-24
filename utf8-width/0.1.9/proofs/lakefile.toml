@@ -1,0 +1,11 @@
+name = "utf8-width-proofs"
+defaultTargets = ["WidthSpec"]
+[[lean_lib]]
+name = "Utf8Width"
+[[lean_lib]]
+name = "WidthSpec"
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "be86ab0f1989d04944292b345b24c435be3ad10a"
+subDir = "backends/lean"

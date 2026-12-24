@@ -1,0 +1,94 @@
+[report]
+title = "UTF-8 leading-byte classification in utf8-width 0.1.9"
+
+explanation = '''
+For every input byte, all five predicates return normally. Each returns
+`true` exactly for the inclusive ranges shown below, following the UTF-8
+grammar in [RFC 3629 §4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4).
+
+| Function | Byte values for which it returns `true` |
+| --- | --- |
+| `is_width_0` | `0x80–0xC1` or `0xF5–0xFF` |
+| `is_width_1` | `0x00–0x7F` |
+| `is_width_2` | `0xC2–0xDF` |
+| `is_width_3` | `0xE0–0xEF` |
+| `is_width_4` | `0xF0–0xF4` |
+
+For every byte, `get_width` returns the length in bytes of a UTF-8 sequence
+that can start with that byte, or zero if no such sequence exists.
+
+Given a valid UTF-8 leading byte, the unsafe function
+`get_width_assume_valid` returns the same length as `get_width`.
+'''
+
+trusted_assumptions = '''
+The proofs rely on Charon and Aeneas faithfully translating the Rust
+implementation into Lean, the Aeneas models of unsigned integers,
+comparisons and function results, and the Lean kernel.
+
+The verified `src/lib.rs` matches the file in the published 0.1.9 crate
+byte for byte. The Lean specifications define the ranges independently
+of the constants used by the Rust implementation.
+'''
+
+limitations = '''
+The functions inspect only the first byte. For example, `get_width(0xF0)`
+returns 4 even if the next byte cannot legally follow `0xF0`. The results
+do not establish that a complete byte sequence is valid UTF-8.
+
+Callers of `get_width_assume_valid` must supply a valid UTF-8 leading byte.
+The proof gives no guarantee for inputs that violate this precondition.
+'''
+
+environment = '''
+Verified on `x86_64-unknown-linux-gnu` with default features, Rust
+`nightly-2026-09-17` for extraction, Lean 4.35.0, Aeneas `be86ab0f`
+and Charon `08d7c9d5`.
+'''
+
+[tool]
+name = "aeneas"
+version = "be86ab0f1989d04944292b345b24c435be3ad10a"
+lean_dir = "proofs"
+
+[[tool.proofs]]
+api = "is_width_0"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_0_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_1"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_1_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_2"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_2_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_3"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_3_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_4"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_4_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "get_width"
+module = "WidthSpec"
+theorem = "utf8_width.get_width_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "get_width_assume_valid"
+module = "WidthSpec"
+theorem = "utf8_width.get_width_assume_valid_spec"
+precondition = "byte is a valid UTF-8 initial byte (0x00..=0x7F or 0xC2..=0xF4)"
