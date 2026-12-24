@@ -89,42 +89,12 @@ Expect an empty diff and only `propext`, `Classical.choice` and `Quot.sound`
 for each theorem. Review even source-path changes before accepting a new model.
 These checks still trust the translation, Aeneas models and Lean kernel.
 
-## Record and preview
+## Publication record
 
-Report #103 used cargo-proofs 0.4.1. Commit the intended inputs and check
-`git status --short` before recording. The recorder builds a separate checkout.
-Ignored Lake packages are absent there, so allow dependency downloads or
-provide the exact pinned dependencies in that checkout. The original run
-reused a pre-populated cache. Cargo offline mode alone does not control Lake.
+Report #103 used cargo-proofs 0.4.1 with a separate checkout and cached Lake
+dependencies. From this version directory the recording command was
+`(cd proofs && cargo proofs run --manifest-path ../Cargo.toml -- lake build)`.
+PR #1 preserved the recorded commit on main.
 
-```sh
-(cd proofs && cargo proofs run --manifest-path ../Cargo.toml -- lake build)
-cargo proofs preview --no-browser
-```
-
-Preview needs Node.js 24+. Open the printed URL and check the seven API links,
-the unsafe precondition and the limits. Stop the preview with Ctrl-C.
-The recorded build checks the committed Lean files. Repeat extraction separately
-whenever the Rust inputs or translation tools change.
-
-## Publish or update
-
-Only proceed with authorization. Make the recorded commit accessible on GitHub
-and authenticate with `cargo proofs login` if needed. Review the selected run,
-commit, embedded logs and claim changes before uploading. Use `--run <id>`
-to disambiguate multiple recordings.
-
-| Intent | Check without uploading | Upload after review |
-| --- | --- | --- |
-| First report for a new target with no saved publication | `cargo proofs publish --dry-run` | `cargo proofs publish` |
-| New revision of this report, including from another machine | `cargo proofs publish --report 103 --dry-run` | `cargo proofs publish --report 103` |
-
-The CLI remembers the publication target locally. Check the report ID before
-updating and reconcile conflicting web edits. After upload, check the public
-revision, claim count and source links. PR #1 used a merge commit to keep
-the recorded SHA reachable from main. Merging does not publish a revision.
-
-See the official guides for [publication](https://proofs.rs/book/publish-a-report)
-and [updates](https://proofs.rs/book/update-a-report). For another crate,
-start with the [managed workflow](../../verification/templates/aeneas-managed/README.md)
-and choose its own contracts, pins and report target.
+See the [shared proofs.rs workflow](../../verification/proofs-rs.md) for
+preview, publication and revisions.
