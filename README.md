@@ -34,6 +34,9 @@ If setup is already complete, run activate and check. Check verifies an independ
 
 ## Aeneas + Lean workflow
 
+**[Take a new crate from selection to a published proofs.rs report](verification/proofs-rs.md)**,
+including recording, preview and later revisions.
+
 For new Aeneas targets, start with the [managed new-crate procedure](verification/templates/aeneas-managed/README.md) and the [Aeneas/Lean skill](.agents/skills/aeneas-lean-verification/SKILL.md).
 The [management guide](verification/aeneas-management.md) describes checksum-pinned
 source restoration, isolated tool caches, profile-specific proofs and setup/verify
@@ -61,6 +64,7 @@ Do not treat hyper or atoi as verified; first assess feasibility on an important
 
 | Crate | Version | Procedure and scope |
 | --- | --- | --- |
+| utf8-width | 0.1.9 | [Read and reproduce the seven Lean claims](utf8-width/0.1.9/README.md) / [Report #103](https://proofs.rs/report/103) |
 | adler2 | 2.0.1 | [Aeneas/Lean harness](adler2/2.0.1/README.md) / [results](adler2/2.0.1/verification/results.md) |
 | ipnet | 2.12.2 | [Aeneas/Lean harness](ipnet/2.12.2/README.md) / [scope and results](ipnet/2.12.2/aeneas/profiles/default/results.md) / [findings](ipnet/2.12.2/verification/findings/README.md) |
 | httpdate | 1.0.3 | [Procedure](httpdate/1.0.3/README.md) / [scope and recorded results](httpdate/1.0.3/verification/coverage.md) |
