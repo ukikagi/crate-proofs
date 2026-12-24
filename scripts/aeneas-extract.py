@@ -26,10 +26,10 @@ def extract(root, config_path, output):
     foreign_impl_entries = config.get('foreign_impl_entries', [])
     if not isinstance(foreign_impl_entries, list) or any(
         not isinstance(e, str) or not re.fullmatch(
-            rf'\{{impl (?:core|alloc|std)::{ident_path} for crate::{ident_path}\}}::[A-Za-z][A-Za-z_0-9]*', e)
+            rf'\{{impl (?!crate::){ident_path} for crate::{ident_path}\}}::[A-Za-z][A-Za-z_0-9]*', e)
         for e in foreign_impl_entries
     ):
-        raise ValueError('foreign_impl_entries must select an exact standard trait method on a concrete local type')
+        raise ValueError('foreign_impl_entries must select an exact external trait method on a concrete local type')
     if not (entries or impl_entries or foreign_impl_entries):
         raise ValueError('at least one ordinary or implementation entry is required')
     if not models or any(Path(p).is_absolute() or '..' in Path(p).parts or not p.endswith('.lean') for p in models):
@@ -107,8 +107,12 @@ def extract(root, config_path, output):
         dependency_args.append('--remove-unused-clauses')
     excludes = config.get('charon_exclude', [])
     exact_path = r'(?:crate|core|alloc|std)(?:::[A-Za-z][A-Za-z_0-9]*)+'
+    excluded_local_impl = (r'\{impl crate::[A-Za-z_][A-Za-z_0-9]*(?:::[A-Za-z_][A-Za-z_0-9]*)*'
+                           r' for (?:str|Slice<u8>|(?:core|alloc|std)(?:::[A-Za-z][A-Za-z_0-9]*)+)\}'
+                           r'::[A-Za-z_][A-Za-z_0-9]*')
     if not isinstance(excludes, list) or any(
-        not isinstance(s, str) or not re.fullmatch(exact_path, s) for s in excludes
+        not isinstance(s, str) or not (re.fullmatch(exact_path, s)
+                                     or re.fullmatch(excluded_local_impl, s)) for s in excludes
     ):
         raise ValueError('charon_exclude requires explicit paths without wildcards')
     dependency_args.extend(a for path in excludes for a in ('--exclude', path))
@@ -131,10 +135,11 @@ def extract(root, config_path, output):
         raise ValueError(f'generated model inventory mismatch: {actual} != {set(models)}')
     for filename, definitions in models.items():
         source = (output / filename).read_text()
-        if re.search(r'(?m)^\s*(?:axiom|opaque|partial\s+def)\b|\b(?:sorry|admit)\b', source):
+        # Aeneas emits constants with attributes on the declaration line.
+        if re.search(r'(?m)^\s*(?:@\[[^\]\n]*\]\s*)*(?:axiom|opaque|partial\s+def)\b|\b(?:sorry|admit)\b', source):
             raise ValueError(f'unsupported or incomplete generated model: {filename}')
         for name in definitions:
-            if not re.search(rf'(?m)^\s*def\s+{re.escape(name)}(?=\s|\(|:)', source):
+            if not re.search(rf'(?m)^\s*(?:@\[global_simps,\s*irreducible\]\s*)?def\s+{re.escape(name)}(?=\s|\(|:)', source):
                 raise ValueError(f'missing definition {name} in {filename}')
     if config_path.read_bytes() != raw:
         raise ValueError('extraction config changed during execution')

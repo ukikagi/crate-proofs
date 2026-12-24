@@ -35,6 +35,10 @@ Use the target's own activation and [cache instructions](aeneas-management.md).
 Check the Rust nightly, Charon, Aeneas, Lean and Lake revisions before reusing
 a cache. Record the cargo-proofs version and any patches separately.
 
+For a managed profile with a separate `publication/` package, follow the
+[recorder preflight](aeneas-recorder.md) to check the release inputs and
+theorem mappings. The standalone utf8-width example uses cargo-proofs 0.4.1.
+
 ## 3. Prove one API end to end
 
 1. Select its body for Charon extraction. Generate Lean with Aeneas into a

@@ -117,11 +117,29 @@ class ExtractionValidation(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 extract.extract(root, config, output)
 
+    def test_exact_local_impl_exclusions(self):
+        self.run_extract('def update := 0\n', options={'charon_exclude': [
+            '{impl crate::Unindent for str}::unindent',
+            '{impl crate::Unindent for Slice<u8>}::unindent',
+            '{impl crate::Unindent for alloc::string::String}::unindent']})
+        for receiver in ('_', '&_', 'Slice<_>', 'str}::unindent --opaque crate'):
+            with self.subTest(receiver=receiver), self.assertRaises(ValueError):
+                self.run_extract('def update := 0\n', options={'charon_exclude': [
+                    '{impl crate::Unindent for ' + receiver + '}::unindent']})
+
     def test_expected_output_and_no_overwrite(self):
         self.run_extract('def update : Nat := 0\n')
 
     def test_multiline_generated_definition_name(self):
         self.run_extract('def\n  update : Nat := 0\n')
+
+    def test_generated_constant_attributes(self):
+        self.run_extract('@[global_simps, irreducible] def update : Nat := 0\n')
+        for decl in ('def update_extra := 0', 'axiom other : Nat', 'opaque other : Nat',
+                     'partial def other := other'):
+            prefix = '' if decl.startswith('def') else 'def update := 0\n'
+            with self.subTest(decl=decl), self.assertRaises(ValueError):
+                self.run_extract(prefix + '@[global_simps, irreducible] ' + decl + '\n')
 
     def test_reject_partial_or_missing_body(self):
         for content in ('axiom update : Nat\n', 'def update : Nat := by sorry\n', 'def other := 0\n'):
@@ -260,11 +278,19 @@ class ExtractionValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_extract('axiom unresolved : Type\ndef update := 0\n', options=options)
 
+    def test_concrete_dependency_trait_selection_keeps_body_checks(self):
+        options = {'foreign_impl_entries': ['{impl lexical_util::options::ParseOptions for crate::options::Options}::is_valid']}
+        self.run_extract('def update := 0\n', options=options)
+        with self.assertRaises(ValueError):
+            self.run_extract('axiom unresolved : Type\ndef update := 0\n', options=options)
+
     def test_reject_broad_or_injected_foreign_trait_selectors(self):
         for entry in ('{impl core::cmp::Ord for _}::cmp',
                       '{impl core::cmp::Ord for core::net::Ipv4Addr}::cmp',
                       '{impl _ for crate::Range}::next',
                       '{impl core::Iterator for crate::Range}::_',
+                      '{impl lexical_util::options::ParseOptions for _}::is_valid',
+                      '{impl crate::LocalTrait for crate::Options}::is_valid',
                       '{impl core::Iterator for crate::Range}::next --opaque',
                       '{impl core::Iterator for crate::Range}::next\n'):
             with self.subTest(entry=entry), self.assertRaises(ValueError):
