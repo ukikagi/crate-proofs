@@ -1,0 +1,18 @@
+{
+  "reports": [
+    {
+      "id": 103,
+      "revision": 1,
+      "date": "2026-12-24",
+      "target": "utf8-width/0.1.9",
+      "tool": "aeneas",
+      "tool_version": "be86ab0f1989d04944292b345b24c435be3ad10a",
+      "claims": 7,
+      "findings": 0,
+      "source": "d675e1c96c8b33351c490c59e63d5a93c151c4f7",
+      "run": "8f172007-e06e-476b-afb4-26b89c3f524c",
+      "profile": "default",
+      "scope": "Five UTF-8 lead-byte predicates and get_width for all bytes. get_width_assume_valid requires a valid leading byte."
+    }
+  ]
+}
