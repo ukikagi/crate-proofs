@@ -210,7 +210,7 @@ def materialize(root, name, profile, store):
                     ignore=shutil.ignore_patterns('.lake', '.proofs-toolchain', '*.olean', '*.ilean'))
     backend = store / 'aeneas/backends/lean'
     file = dest / 'lakefile.toml'
-    text = file.read_text().replace('@AENEAS_BACKEND@', str(backend)).replace('@TARGET@', tools.host()).replace('.proofs-toolchain/aeneas/backends/lean', str(backend))
+    text = file.read_text().replace('@AENEAS_BACKEND@', str(backend)).replace('@TARGET@', tools.host())
     known = {'aeneas': backend}
     source_paths, identities, visited = {}, {}, set()
     def collect(crate, profile_name):
@@ -237,9 +237,18 @@ def materialize(root, name, profile, store):
         return str(identities[identity])
     text = re.sub(r'@DEPENDENCY:([^@]+)@', dependency, text)
     original = tomllib.loads((profile / 'proofs/lakefile.toml').read_text())
-    for requirement in original.get('require', []):
+    for index, requirement in enumerate(original.get('require', [])):
         old = requirement.get('path')
         if not old or '@' in old:
+            continue
+        if requirement['name'] == 'aeneas' and old == '.proofs-toolchain/aeneas/backends/lean':
+            expected = tomllib.loads(text)
+            expected["require"][index]["path"] = str(backend)
+            replacement = json.dumps(str(backend))
+            for quoted in (json.dumps(old), "'" + old + "'"):
+                text = text.replace(quoted, replacement)
+            if tomllib.loads(text) != expected:
+                raise ValueError('Could not resolve legacy Aeneas path')
             continue
         path = (profile / 'proofs' / old).resolve()
         if path not in source_paths:
@@ -440,8 +449,9 @@ def verify(root, name, offline=False, prepared=None):
     if tools.host() not in config.get('supported_targets', [config.get('target')]):
         raise ValueError(f'Profile has no reviewed target configuration for {tools.host()}')
     store, lock, lean = prepare(root, name, offline, prepared=prepared)
+    backend = store / 'aeneas/backends/lean'
     env = tools.environment(store, lock)
-    env.update({'AENEAS_SOURCE': str(store / 'aeneas'), 'AENEAS_LEAN_BACKEND': str(store / 'aeneas/backends/lean'),
+    env.update({'AENEAS_SOURCE': str(store / 'aeneas'), 'AENEAS_LEAN_BACKEND': str(backend),
                 'AENEAS_PROOF_DIR': str(lean), 'CARGO_TARGET_DIR': str(root / '.work/build/native' / tools.host()),
                 'LAKE_NO_CACHE': 'true', 'LAKE_ARTIFACT_CACHE': 'false'})
     for alias, auxiliary in auxiliary_tools(profile, config):
@@ -478,7 +488,7 @@ def verify(root, name, offline=False, prepared=None):
             if set(expected) != set(extraction['models']):
                 raise ValueError('Extraction comparison inventory is incomplete')
             for generated, maintained in extraction['models'].items():
-                maintained = maintained.replace('@TARGET@', tools.host()).replace('.proofs-toolchain/aeneas/backends/lean', str(backend))
+                maintained = maintained.replace('@TARGET@', tools.host())
                 if (output / generated).read_bytes() != source.contained(profile, maintained).read_bytes():
                     raise ValueError(f'Regenerated model differs: {generated}')
         with (run_dir / 'lean-clean.log').open('wb') as log:
