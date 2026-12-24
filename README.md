@@ -61,6 +61,7 @@ Do not treat hyper or atoi as verified; first assess feasibility on an important
 
 | Crate | Version | Procedure and scope |
 | --- | --- | --- |
+| utf8-width | 0.1.9 | [Read, reproduce and publish the seven Lean claims](utf8-width/0.1.9/README.md) / [Report #103](https://proofs.rs/report/103) |
 | adler2 | 2.0.1 | [Aeneas/Lean harness](adler2/2.0.1/README.md) / [results](adler2/2.0.1/verification/results.md) |
 | ipnet | 2.12.2 | [Aeneas/Lean harness](ipnet/2.12.2/README.md) / [scope and results](ipnet/2.12.2/aeneas/profiles/default/results.md) / [findings](ipnet/2.12.2/verification/findings/README.md) |
 | httpdate | 1.0.3 | [Procedure](httpdate/1.0.3/README.md) / [scope and recorded results](httpdate/1.0.3/verification/coverage.md) |
