@@ -1,0 +1,55 @@
+[report]
+title = "UTF-8 leading-byte classification and width"
+explanation = """
+For every byte, is_width_1 through is_width_4 recognize exactly 00–7F, C2–DF, E0–EF and F0–F4 respectively (inclusive hex). is_width_0 recognizes the complement. get_width returns the corresponding count or zero for invalid starters. All six functions return normally. For a valid initial byte, get_width_assume_valid returns the same count in 1 through 4.
+"""
+trusted_assumptions = "Rust MIR translation by Charon and Aeneas, the Aeneas unsigned scalar and result models, and the Lean kernel."
+limitations = "Only initial bytes on Linux x86-64. Callers must establish the unsafe function's precondition. No continuation-byte or whole-string validation, caller safety, or behavior on invalid unsafe inputs is claimed."
+environment = "utf8-width 0.1.9, default features, nightly-2026-09-17, Lean 4.35.0"
+
+[tool]
+name = "aeneas"
+version = "be86ab0f1989d04944292b345b24c435be3ad10a"
+lean_dir = "proofs"
+
+[[tool.proofs]]
+api = "is_width_0"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_0_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_1"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_1_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_2"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_2_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_3"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_3_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "is_width_4"
+module = "WidthSpec"
+theorem = "utf8_width.is_width_4_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "get_width"
+module = "WidthSpec"
+theorem = "utf8_width.get_width_spec"
+precondition = "true"
+
+[[tool.proofs]]
+api = "get_width_assume_valid"
+module = "WidthSpec"
+theorem = "utf8_width.get_width_assume_valid_spec"
+precondition = "byte is a valid UTF-8 initial byte (0x00..=0x7F or 0xC2..=0xF4)"
