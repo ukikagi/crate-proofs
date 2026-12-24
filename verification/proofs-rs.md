@@ -68,6 +68,27 @@ check `git status --short` and `git rev-parse HEAD`.
 
 ## 5. Record and preview locally
 
+For a managed profile with a separate `publication/` package, first compare
+the release inputs and theorem mappings from the crate version directory.
+Standalone packages such as utf8-width skip this input check.
+Use the package's own checker when available. The [shared checker](check-aeneas-publication.py)
+from [MasWag/crate-proofs](https://github.com/MasWag/crate-proofs/tree/8031b88071c5acdff2bf19bd58501012030a6292/verification)
+assumes a single-target default profile, an explicitly named Rust library
+and a flat Lean package.
+
+```sh
+if test -f publication/check.py; then
+    python3 publication/check.py
+else
+    python3 ../../verification/check-aeneas-publication.py .
+fi
+```
+
+After a successful check, enter `publication/`. Confirm that the official
+`cargo proofs` CLI supports the required features and discovers the intended
+APIs. Compare the recorded SARIF with the package's feature selection and
+theorem mappings. The input check alone cannot establish CLI compatibility.
+
 The commands below follow cargo-proofs 0.4.1. Check the installed CLI's
 `--help` for version differences. Start in the package directory containing
 Cargo.toml and proofs.toml. This example assumes a Lake project under proofs/.
