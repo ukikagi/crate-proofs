@@ -2,6 +2,23 @@
 
 This repository prepares independently verified Rust crate forks, contracts, reproducible evidence, and scope documentation for eventual submission to proofs.rs. Submission and publication are separate from local verification. Place each target under `<crate>/<version>/`, with its crate source, Cargo workspace, verification scripts, specifications, and results. Keep Cargo workspaces and lockfiles separate by version so multiple versions of the same package can be added. Do not add a Cargo workspace at the repository root.
 
+## Published reports
+
+<!-- publications:start -->
+
+**1 report across 1 crate version** with 7 recorded claims and 0 findings.
+
+| Crate version | Reports by tool and revision | Claims | Findings |
+|---|---|---:|---:|
+| [utf8-width 0.1.9](utf8-width/0.1.9/) | [aeneas #103 v1](https://proofs.rs/report/103) | 7 | 0 |
+
+<!-- publications:end -->
+
+Run `bash scripts/test-publications.sh` from a full Git checkout to check the
+[report inventory](verification/publications.json) and run the shared tests.
+Use `--online` to compare with proofs.rs. After reviewing changes to the inventory,
+regenerate this table with `python3 scripts/check-publications.py --write-readme`.
+
 ## Native tests and differential comparisons
 
 Use ordinary Rust/Cargo on PATH, a native linker, Bash, and Python 3. The repository selects Rust 1.91.0 through `rust-toolchain.toml`; Rustup installs it if necessary. No formal verification environment activation is needed:
